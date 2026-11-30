@@ -171,7 +171,7 @@ dl.kv dt{font-size:13px;color:var(--muted)} dl.kv dd{margin:0;overflow-wrap:anyw
 </main>
 <footer class="foot">
   <span class="note">Biblioteca SSO STN · acceso libre para trabajadores</span>
-  <span class="actions"><button class="linkbtn" id="qrBtn">Compartir con código QR</button><button class="linkbtn" id="adminToggle">Acceso administrador</button></span>
+  <span class="actions"><button class="linkbtn" id="installBtn">Instalar como app</button><button class="linkbtn" id="qrBtn">Compartir con código QR</button><button class="linkbtn" id="adminToggle">Acceso administrador</button></span>
 </footer>
 </div>
 <div id="toast" class="toast" role="status" hidden></div>
@@ -270,11 +270,30 @@ function renderInstall(){
   const el=$("#install");el.replaceChildren();
   const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
-  if(S.admin||standalone||lsGet("bsso-noinstall")||!(S.installEvt||ios)){el.hidden=true;return}
+  const mobile=ios||/android/i.test(navigator.userAgent);
+  if(S.admin||standalone||lsGet("bsso-noinstall")||!(S.installEvt||mobile)){el.hidden=true;return}
   el.hidden=false;
-  el.append(h("p",null,h("b",{text:"Instala la biblioteca en tu teléfono"}),ios?"Toca el botón Compartir ⬆️ de Safari y luego «Agregar a inicio». Quedará como una app y podrás abrir los documentos sin internet.":"Queda como una app en tu pantalla de inicio y podrás abrir los documentos sin internet."),
-    S.installEvt?h("button",{class:"btn-hivis",onclick:async()=>{const e=S.installEvt;S.installEvt=null;e.prompt();try{await e.userChoice}catch(_){}renderInstall()}},"Instalar"):null,
+  el.append(h("p",null,h("b",{text:"Instala la biblioteca en tu teléfono"}),"Queda como una app en tu pantalla de inicio y podrás abrir los documentos sin internet."),
+    h("button",{class:"btn-hivis",onclick:installHelp},S.installEvt?"Instalar":"Ver cómo"),
     h("button",{class:"btn-ghost btn-sm",onclick:()=>{lsSet("bsso-noinstall","1");renderInstall()}},"Ahora no"));
+}
+/* Instrucciones para instalar como app según el teléfono */
+function installHelp(){
+  const ua=navigator.userAgent,ios=/iphone|ipad|ipod/i.test(ua)||(/macintosh/i.test(ua)&&navigator.maxTouchPoints>1),android=/android/i.test(ua);
+  const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+  const steps=(...s)=>h("ol",{style:"margin:0;padding-left:22px;display:grid;gap:8px;font-size:16px"},s.map(t=>h("li",{text:t})));
+  const body=[];
+  if(standalone)body.push(h("p",{style:"margin:0",text:"✓ Ya estás usando la biblioteca como app. Búscala en tu pantalla de inicio con el ícono amarillo «SSO»."}));
+  else if(S.installEvt)body.push(h("p",{style:"margin:0",text:"Tu teléfono permite instalarla con un toque:"}),
+    h("button",{class:"btn-hivis",style:"min-height:54px;font-size:18px",onclick:async()=>{const e=S.installEvt;S.installEvt=null;e.prompt();try{await e.userChoice}catch(_){}closeDrawer();renderInstall()}},"Instalar ahora"));
+  else if(ios)body.push(h("p",{style:"margin:0;font-weight:600",text:"En iPhone o iPad:"}),
+    steps("Abre este enlace en Safari (la brújula azul). Si estás en WhatsApp, toca los tres puntos o el enlace y elige «Abrir en Safari».","Toca el botón Compartir ⬆️ (cuadrado con flecha, abajo o arriba de la pantalla).","Desliza hacia abajo y toca «Agregar a inicio».","Toca «Agregar». Aparecerá el ícono «Biblioteca SSO» en tu pantalla."));
+  else if(android)body.push(h("p",{style:"margin:0;font-weight:600",text:"En Android:"}),
+    steps("Abre este enlace en Chrome. Si estás en WhatsApp, toca los tres puntos ⋮ y elige «Abrir en Chrome».","Toca los tres puntos ⋮ arriba a la derecha.","Toca «Instalar aplicación» o «Agregar a la pantalla principal».","Confirma con «Instalar». Aparecerá el ícono «Biblioteca SSO» en tu pantalla."));
+  else body.push(h("p",{style:"margin:0;font-weight:600",text:"En computador (Chrome o Edge):"}),
+    steps("Busca el ícono de instalar (un monitor con una flecha) al final de la barra de direcciones.","Haz clic en «Instalar».","También puedes abrir el menú ⋮ y elegir «Instalar Biblioteca SSO»."));
+  body.push(h("p",{class:"note",style:"margin:0",text:"No necesitas tienda de aplicaciones ni registrarte. La primera vez ábrela con internet: los PDF se guardan en el teléfono y después funciona sin señal. Se actualiza sola cada vez que tengas conexión."}));
+  openDrawer("Instalar la app",body,[h("button",{onclick:closeDrawer},"Cerrar")]);
 }
 function renderTiles(){
   const L=$("#launch");L.replaceChildren();let alert=0;
@@ -571,16 +590,25 @@ const QR=(()=>{
     g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.fillStyle="#000";M.forEach((row,y)=>row.forEach((d,x)=>{if(d)g.fillRect((x+q)*scale,(y+q)*scale,scale,scale)}));return c}
   return{encode,canvas};
 })();
-function siteUrl(){return location.protocol==="file:"?"":location.origin+location.pathname.replace(/index\.html$/i,"")}
+function siteUrl(){
+  if(location.protocol==="file:"||location.protocol==="data:"){const g=JSON.parse(lsGet(GHK)||"null");return g&&g.owner?`https://${g.owner.toLowerCase()}.github.io/${g.repo}/`:""}
+  return location.origin+location.pathname.replace(/index\.html$/i,"")}
 function qrDrawer(){
   const box=h("div",{style:"display:grid;justify-items:center;gap:10px"});
   const urlIn=h("input",{id:"f_url",type:"url",placeholder:"https://tu-usuario.github.io/biblioteca-sso/"});urlIn.value=siteUrl();
   const err=h("div",{class:"err",role:"alert"});
   let cur=null;
-  function draw(){box.replaceChildren();err.textContent="";const u=urlIn.value.trim();cur=null;
-    if(!/^https?:\/\/\S+$/i.test(u)){box.append(h("p",{class:"note",text:"Escribe el enlace de la biblioteca publicada para generar el código."}));return}
+  function draw(){box.replaceChildren();err.textContent="";let u=urlIn.value.trim();cur=null;
+    if(u&&!/^https?:\/\//i.test(u))u="https://"+u;
+    // Si pegaron el enlace del repositorio (github.com/usuario/repo), se usa el de la página publicada
+    const gm=u.match(/^https?:\/\/(?:www\.)?github\.com\/([^/\s]+)\/([^/\s?#]+)/i);
+    if(gm){const fixed=`https://${gm[1].toLowerCase()}.github.io/${gm[2].replace(/\.git$/i,"")}/`;
+      box.append(h("p",{class:"banner",style:"margin:0;background:var(--warn-bg);color:var(--ink);border-radius:var(--r);padding:10px 12px;font-size:14px",
+        text:`Ese es el enlace del repositorio (abre GitHub, no la biblioteca). El código usa el enlace de la página: ${fixed}`}));u=fixed}
+    if(!/^https?:\/\/\S+\.\S+/i.test(u)){box.append(h("p",{class:"note",text:"Escribe el enlace de la biblioteca publicada para generar el código. Es del tipo https://tu-usuario.github.io/biblioteca-sso/"}));return}
     try{const c=QR.canvas(u,10);c.style.cssText="width:min(280px,80vw);height:auto;image-rendering:pixelated;border-radius:6px;border:1px solid var(--line)";c.setAttribute("role","img");c.setAttribute("aria-label","Código QR de la biblioteca");
-      box.append(c,h("div",{class:"note",style:"text-align:center;overflow-wrap:anywhere",text:u}));cur={c,u}}
+      box.append(c,h("div",{class:"note",style:"text-align:center;overflow-wrap:anywhere",text:u}),
+        h("a",{class:"btn btn-sm",href:u,target:"_blank",rel:"noopener"},"Probar enlace"));cur={c,u}}
     catch(_){err.textContent="No se pudo generar el código con ese enlace."}}
   urlIn.addEventListener("input",draw);
   const dl=h("button",{class:"btn-brand",onclick:()=>{if(!cur)return;cur.c.toBlob(b=>{const a=h("a",{href:URL.createObjectURL(b),download:"QR Biblioteca SSO STN.png"});document.body.append(a);a.click();a.remove()},"image/png")}},"Descargar imagen");
@@ -616,6 +644,7 @@ $("#home").addEventListener("click",()=>{clearFilters();window.scrollTo({top:0,b
 $("#adminToggle").addEventListener("click",loginForm);
 $("#adminTop").addEventListener("click",loginForm);
 $("#qrBtn").addEventListener("click",()=>qrDrawer());
+$("#installBtn").addEventListener("click",installHelp);
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();S.installEvt=e;renderInstall()});
 window.addEventListener("appinstalled",()=>{S.installEvt=null;renderInstall();toast("Biblioteca instalada en tu teléfono")});
 window.addEventListener("online",()=>loadData());
