@@ -1,0 +1,341 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Biblioteca SSO STN</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: sticky signage header + summary strip + filter bar + document register list; drawer forms. */
+:root{
+  --bg:#f3f5f4; --surface:#ffffff; --ink:#18242a; --muted:#5b6b70; --line:#d6dedd;
+  --brand:#14404d; --brand-ink:#ffffff; --hivis:#f2b705; --hivis-ink:#1d1a00;
+  --ok:#1f7a4d; --ok-bg:#e1f2e8; --warn:#9a6400; --warn-bg:#fdf0cf; --bad:#b3261e; --bad-bg:#fbe3e1; --none:#5b6b70; --none-bg:#e7ecec;
+  --display:"Barlow Condensed","Arial Narrow",Arial,sans-serif; --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+  --r:6px;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f1719; --surface:#172225; --ink:#e4ecec; --muted:#93a5a8; --line:#2b3a3e;
+  --brand:#1d5868; --brand-ink:#ffffff; --hivis:#f2c230; --hivis-ink:#1d1a00;
+  --ok:#6fd19c; --ok-bg:#15352a; --warn:#f2c76a; --warn-bg:#3a2e10; --bad:#ff8f86; --bad-bg:#3d1a18; --none:#a3b2b4; --none-bg:#243134; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1719; --surface:#172225; --ink:#e4ecec; --muted:#93a5a8; --line:#2b3a3e;
+  --brand:#1d5868; --brand-ink:#ffffff; --hivis:#f2c230; --hivis-ink:#1d1a00;
+  --ok:#6fd19c; --ok-bg:#15352a; --warn:#f2c76a; --warn-bg:#3a2e10; --bad:#ff8f86; --bad-bg:#3d1a18; --none:#a3b2b4; --none-bg:#243134; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.45}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--brand)}
+.wrap{max-width:1080px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--brand);color:var(--brand-ink);border-bottom:4px solid var(--hivis)}
+header.top .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding-block:12px}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto;min-width:0}
+.mark{width:34px;height:34px;flex:none;background:var(--hivis);color:var(--hivis-ink);display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:15px;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+.brand h1{font-family:var(--display);font-weight:700;font-size:26px;letter-spacing:.02em;margin:0;line-height:1;text-transform:uppercase}
+.brand small{display:block;font-size:12px;opacity:.8;letter-spacing:.04em}
+.search{flex:1 1 260px;max-width:380px;position:relative}
+.search input{width:100%;padding:9px 12px 9px 34px;border-radius:var(--r);border:1px solid transparent;font:inherit;background:rgba(255,255,255,.14);color:var(--brand-ink)}
+.search input::placeholder{color:rgba(255,255,255,.7)}
+.search input:focus{outline:2px solid var(--hivis);background:rgba(255,255,255,.2)}
+.search svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);opacity:.8}
+button,.btn{font:inherit;font-weight:600;cursor:pointer;border-radius:var(--r);border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:8px 14px;display:inline-flex;align-items:center;gap:6px;text-decoration:none;line-height:1.2}
+button:focus-visible,.btn:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--hivis);outline-offset:2px}
+.btn-hivis{background:var(--hivis);color:var(--hivis-ink);border-color:var(--hivis)}
+.btn-brand{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+.btn-ghost{background:transparent}
+.btn-danger{color:var(--bad);border-color:var(--bad)}
+button[disabled]{opacity:.5;cursor:not-allowed}
+main{padding-block:18px 48px;display:grid;gap:18px}
+.launch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px;text-align:left;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;cursor:pointer;font-weight:400;min-height:76px}
+.tile .ico{width:46px;height:46px;border-radius:var(--r);background:var(--brand);color:var(--brand-ink);display:grid;place-items:center}
+.tile .tl{display:grid;gap:2px;min-width:0}
+.tile .k{font-family:var(--display);font-weight:600;font-size:19px;text-transform:uppercase;letter-spacing:.03em;line-height:1.05}
+.tile .s{font-size:12px;color:var(--muted)}
+.tile .v{font-family:var(--display);font-size:32px;font-weight:600;line-height:1;font-variant-numeric:tabular-nums}
+.tile.warn .s{color:var(--warn);font-weight:600}
+.tile.warn .ico{box-shadow:0 0 0 3px var(--hivis)}
+.tile[aria-pressed="true"]{border-color:var(--brand);box-shadow:inset 0 -4px 0 var(--hivis)}
+.alertbar{width:100%;justify-content:flex-start;background:var(--bad-bg);color:var(--bad);border-color:var(--bad);padding:12px 14px;font-size:15px}
+.alertbar::before{content:"!";display:inline-grid;place-items:center;width:22px;height:22px;flex:none;background:var(--hivis);color:var(--hivis-ink);font-family:var(--display);font-weight:700;clip-path:polygon(50% 0,100% 100%,0 100%);padding-top:4px;font-size:13px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;scroll-margin-top:90px}
+.bar>*{min-width:0;max-width:100%}
+.tabs{display:flex;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:4px;overflow-x:auto;scrollbar-width:thin}
+.tabs button{border:0;background:transparent;padding:7px 12px;font-weight:500;color:var(--muted);white-space:nowrap;flex:none}
+.tabs button[aria-selected="true"]{background:var(--brand);color:var(--brand-ink)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+select{font:inherit;padding:8px 10px;border-radius:var(--r);border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.list{display:grid;gap:8px}
+.row{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);display:grid;grid-template-columns:6px minmax(0,1fr) auto;overflow:hidden}
+.row .stripe{background:var(--none)}
+.row[data-st="vigente"] .stripe{background:var(--ok)} .row[data-st="porvencer"] .stripe{background:var(--hivis)} .row[data-st="vencido"] .stripe{background:var(--bad)}
+.row .main{padding:12px 14px;min-width:0;display:grid;gap:4px;cursor:pointer}
+.row .meta{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--muted)}
+.row .title{font-weight:600;font-size:16px;overflow-wrap:anywhere}
+.row .side{padding:12px 14px;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:8px}
+.code{font-family:var(--mono);font-size:12.5px;color:var(--brand);background:var(--none-bg);padding:1px 6px;border-radius:3px}
+:root[data-theme="dark"] .code{color:var(--ink)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .code{color:var(--ink)}}
+.type{font-size:11px;text-transform:uppercase;letter-spacing:.08em;font-weight:600;color:var(--muted)}
+.pill{font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;white-space:nowrap;background:var(--none-bg);color:var(--none)}
+.pill.vigente{background:var(--ok-bg);color:var(--ok)} .pill.porvencer{background:var(--warn-bg);color:var(--warn)} .pill.vencido{background:var(--bad-bg);color:var(--bad)}
+.empty{background:var(--surface);border:1px dashed var(--line);border-radius:var(--r);padding:28px 20px;display:grid;gap:10px;justify-items:start}
+.empty h2{font-family:var(--display);font-size:24px;margin:0;text-transform:uppercase;letter-spacing:.02em}
+.empty p{margin:0;color:var(--muted);max-width:62ch}
+.note{font-size:13px;color:var(--muted)}
+.banner{background:var(--warn-bg);color:var(--warn);border-radius:var(--r);padding:10px 14px;font-size:14px}
+/* drawer */
+.scrim{position:fixed;inset:0;background:rgba(10,20,24,.45);z-index:20}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(520px,100%);background:var(--surface);z-index:21;display:flex;flex-direction:column;box-shadow:-8px 0 24px rgba(0,0,0,.2);padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);padding-right:env(safe-area-inset-right,0px)}
+.drawer header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.drawer header h2{font-family:var(--display);font-size:24px;margin:0;text-transform:uppercase;letter-spacing:.02em}
+.drawer .body{padding:16px 18px;overflow:auto;display:grid;gap:14px;align-content:start;flex:1}
+.drawer footer{padding:12px 18px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.field{display:grid;gap:4px} .field label{font-size:13px;font-weight:600}
+.field input,.field textarea,.field select{font:inherit;padding:9px 10px;border-radius:var(--r);border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.field .hint{font-size:12px;color:var(--muted)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:var(--r);padding:4px}
+.seg button{border:0;background:transparent;font-weight:500;padding:8px 4px;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--brand);color:var(--brand-ink)}
+dl.kv{display:grid;grid-template-columns:max-content 1fr;gap:8px 14px;margin:0}
+dl.kv dt{font-size:13px;color:var(--muted)} dl.kv dd{margin:0;overflow-wrap:anywhere}
+.err{color:var(--bad);font-size:13px}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:var(--r);z-index:30;font-size:14px;max-width:calc(100% - 32px)}
+@media (max-width:860px){.launch{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:480px){.tile{grid-template-columns:auto minmax(0,1fr);padding:12px}.tile .v{grid-column:2;font-size:26px}.tile .ico{width:40px;height:40px;grid-row:span 2}.tile .k{font-size:17px}}
+@media (max-width:720px){.row{grid-template-columns:6px minmax(0,1fr)}.row .side{grid-column:2;flex-direction:row;justify-content:space-between;align-items:center;padding-top:0}.grid2{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:no-preference){.drawer{animation:slide .18s ease-out}@keyframes slide{from{transform:translateX(24px);opacity:.6}}}
+</style>
+
+<header class="top">
+  <div class="wrap">
+    <div class="brand"><div class="mark" aria-hidden="true">SSO</div><div><h1>Biblioteca SSO</h1><small>Procedimientos · Instructivos · Certificaciones · STN</small></div></div>
+    <div class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Buscar por código, nombre, equipo o N° de serie" aria-label="Buscar"></div>
+    <button id="addBtn" class="btn-hivis" hidden>+ Agregar</button>
+  </div>
+</header>
+
+<div class="wrap"><main>
+  <div id="banner" class="banner" hidden></div>
+  <button id="alertBar" class="alertbar" hidden></button>
+  <section class="launch" id="launch" aria-label="Tipos de documento"></section>
+
+  <div class="bar" id="listTop">
+    <div class="tabs" id="tabs" role="tablist" aria-label="Tipo de documento"></div>
+    <div class="tools">
+      <select id="fEstado" aria-label="Filtrar por estado"><option value="">Todos los estados</option><option value="vencido">Vencido</option><option value="porvencer">Por vencer</option><option value="vigente">Vigente</option><option value="sinfecha">Sin fecha</option></select>
+      <select id="fOrden" aria-label="Ordenar"><option value="venc">Ordenar: vencimiento</option><option value="codigo">Ordenar: código</option><option value="titulo">Ordenar: nombre</option><option value="reciente">Ordenar: últimos cargados</option></select>
+      <button id="csvBtn" class="btn-ghost" hidden>Exportar CSV</button>
+    </div>
+  </div>
+
+  <div id="list" class="list" aria-live="polite">
+    <div class="empty"><h2>Cargando biblioteca…</h2><p>Conectando con la base de documentos compartida.</p></div>
+  </div>
+  <p class="note">Estados: <b>Vencido</b> = fecha pasada · <b>Por vencer</b> = vence en 30 días o menos · <b>Vigente</b> = más de 30 días. En certificaciones la fecha es el vencimiento; en los demás documentos, la próxima revisión.</p>
+</main></div>
+
+<div id="toast" class="toast" role="status" hidden></div>
+
+<script>
+(function(){
+const TIPOS={
+  procedimiento:{label:"Procedimiento",plural:"Procedimientos",fecha:"Próxima revisión",icon:'<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/>'},
+  instructivo:{label:"Instructivo",plural:"Instructivos",fecha:"Próxima revisión",icon:'<path d="M10 6h10M10 12h10M10 18h10"/><path d="M4 5l1.5 1.5L4 8M4 11l1.5 1.5L4 14M4 17l1.5 1.5L4 20"/>'},
+  checklist:{label:"Checklist",plural:"Checklists",fecha:"Próxima revisión",sub:{label:"Frecuencia",opts:["Pre-uso","Diaria","Semanal","Mensual","Trimestral","Por actividad"]},icon:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="m8 12 3 3 5-6"/>'},
+  mapa:{label:"Mapa de proceso",plural:"Mapas de proceso",fecha:"Próxima revisión",icon:'<rect x="3" y="4" width="6" height="5" rx="1"/><rect x="15" y="4" width="6" height="5" rx="1"/><rect x="9" y="15" width="6" height="5" rx="1"/><path d="M9 6.5h6M6 9v3h12V9M12 12v3"/>'},
+  matriz:{label:"Matriz",plural:"Matrices",fecha:"Próxima revisión",sub:{label:"Clase de matriz",opts:["MIPER / IPER","Matriz legal","Matriz de riesgos críticos","Matriz de EPP","Matriz de capacitación","Otra"]},icon:'<rect x="3" y="3" width="18" height="18" rx="1"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/>'},
+  certificacion:{label:"Certificación",plural:"Certificaciones",fecha:"Vencimiento",icon:'<circle cx="12" cy="9" r="6"/><path d="m8.5 14-1.5 7 3.5-2 3.5 2-1.5-7"/>'}
+};
+const AVISO=30;
+const S={docs:[],tab:"todos",q:"",estado:"",orden:"venc",alerta:false,canWrite:null,assets:null,db:null,downloads:null,loaded:false,readOnly:false};
+const $=s=>document.querySelector(s);
+function h(tag,attrs,...kids){const e=document.createElement(tag);if(attrs)for(const[k,v]of Object.entries(attrs)){if(v==null||v===false)continue;if(k==="class")e.className=v;else if(k.startsWith("on"))e.addEventListener(k.slice(2),v);else if(k==="text")e.textContent=v;else e.setAttribute(k,v===true?"":v)}for(const k of kids.flat()){if(k==null||k===false)continue;e.append(k.nodeType?k:document.createTextNode(String(k)))}return e}
+function toast(m){const t=$("#toast");t.textContent=m;t.hidden=false;clearTimeout(toast._t);toast._t=setTimeout(()=>t.hidden=true,3200)}
+function today(){const d=new Date();d.setHours(0,0,0,0);return d}
+function parseD(s){if(!s||!/^\d{4}-\d{2}-\d{2}$/.test(s))return null;const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)}
+function fmtD(s){const d=parseD(s);return d?d.toLocaleDateString("es-CL",{day:"2-digit",month:"short",year:"numeric"}):"—"}
+function estado(doc){const d=parseD(doc.vence);if(!d)return{st:"sinfecha",txt:"Sin fecha",dias:null};const dias=Math.round((d-today())/864e5);if(dias<0)return{st:"vencido",txt:`Vencido hace ${-dias} d`,dias};if(dias<=AVISO)return{st:"porvencer",txt:dias===0?"Vence hoy":`Vence en ${dias} d`,dias};return{st:"vigente",txt:"Vigente",dias}}
+function safeUrl(u){try{const x=new URL(u);return(x.protocol==="https:"||x.protocol==="http:")?x.href:null}catch{return null}}
+function fileHref(doc){return doc.archivoId?("/_blob/"+doc.archivoId):(doc.enlace?safeUrl(doc.enlace):null)}
+
+/* ---------- render ---------- */
+function filtered(){
+  const q=S.q.trim().toLowerCase();
+  let r=S.docs.filter(d=>{
+    if(S.tab!=="todos"&&d.tipo!==S.tab)return false;
+    const e=estado(d).st;
+    if(S.alerta&&!(e==="vencido"||e==="porvencer"))return false;
+    if(S.estado&&e!==S.estado)return false;
+    if(q){const hay=[d.codigo,d.titulo,d.area,d.equipo,d.serie,d.emisor,d.responsable,d.version,d.subtipo,(TIPOS[d.tipo]||{}).label].join(" ").toLowerCase();if(!hay.includes(q))return false}
+    return true});
+  const key={venc:d=>{const x=parseD(d.vence);return x?x.getTime():9e15},codigo:d=>(d.codigo||"").toLowerCase(),titulo:d=>(d.titulo||"").toLowerCase(),reciente:d=>-(d.actualizado||0)}[S.orden];
+  return r.sort((a,b)=>{const A=key(a),B=key(b);return A<B?-1:A>B?1:0});
+}
+function goList(){const t=$("#listTop");if(t&&t.getBoundingClientRect().top>window.innerHeight*0.6)t.scrollIntoView({block:"start"})}
+function renderStats(){
+  const L=$("#launch");L.replaceChildren();let alert=0;
+  for(const[k,t]of Object.entries(TIPOS)){
+    let n=0,a=0;for(const d of S.docs){if(d.tipo!==k)continue;n++;const e=estado(d).st;if(e==="vencido"||e==="porvencer")a++}alert+=a;
+    const ic=h("span",{class:"ico","aria-hidden":"true"});ic.innerHTML=`<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${t.icon}</svg>`;
+    L.append(h("button",{class:"tile"+(a?" warn":""),"aria-pressed":S.tab===k?"true":"false",onclick:()=>{S.tab=S.tab===k?"todos":k;S.alerta=false;render();goList()}},
+      ic,h("span",{class:"tl"},h("span",{class:"k",text:t.plural}),h("span",{class:"s",text:!S.loaded?" ":a?`${a} requieren revisión`:(n?"Todos al día":"Sin registros")})),
+      h("span",{class:"v",text:S.loaded?String(n):"–"})));
+  }
+  const ab=$("#alertBar");ab.hidden=!S.loaded||alert===0;
+  ab.textContent=`${alert} ${alert===1?"documento vencido o por vencer":"documentos vencidos o por vencer"} en los próximos 30 días · ${S.alerta?"Ver todos los documentos":"Ver cuáles son"}`;
+}
+function renderTabs(){
+  $("#tabs").replaceChildren(...[["todos","Todos"],...Object.entries(TIPOS).map(([k,t])=>[k,t.plural])].map(([k,l])=>
+    h("button",{role:"tab","aria-selected":S.tab===k?"true":"false",onclick:()=>{S.tab=k;S.alerta=false;render()}},l)));
+}
+function renderList(){
+  const L=$("#list");L.replaceChildren();
+  if(!S.loaded)return;
+  if(!S.docs.length){
+    L.append(h("div",{class:"empty"},h("h2",{text:"La biblioteca está vacía"}),
+      h("p",{text:"Aquí aparecerán los procedimientos, instructivos, checklists, mapas de proceso, matrices y certificaciones de equipos y herramientas del contrato, con su código, versión, fecha de vencimiento y el documento para abrir en terreno."}),
+      S.canWrite!==false&&!S.readOnly?h("button",{class:"btn-hivis",onclick:()=>openForm()},"+ Agregar el primer documento"):h("p",{text:"Pide a quien administra la biblioteca que cargue los documentos."})));
+    return}
+  const r=filtered();
+  if(!r.length){L.append(h("div",{class:"empty"},h("h2",{text:"Sin resultados"}),h("p",{text:"Ningún documento coincide con la búsqueda o los filtros."}),h("button",{onclick:clearFilters},"Limpiar filtros")));return}
+  for(const d of r){
+    const e=estado(d),href=fileHref(d);
+    const sub=d.tipo==="certificacion"?[d.equipo,d.serie?`N° serie ${d.serie}`:null,d.emisor]:[d.subtipo,d.area,d.version?`Versión ${d.version}`:null,d.responsable];
+    L.append(h("article",{class:"row","data-st":e.st},
+      h("div",{class:"stripe"}),
+      h("div",{class:"main",tabindex:"0",role:"button","aria-label":`Ver ficha de ${d.titulo||"documento"}`,onclick:()=>openDetail(d.id),onkeydown:ev=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();openDetail(d.id)}}},
+        h("div",{class:"meta"},h("span",{class:"type",text:(TIPOS[d.tipo]||{}).label||""}),d.codigo?h("span",{class:"code",text:d.codigo}):null),
+        h("div",{class:"title",text:d.titulo||"(sin nombre)"}),
+        h("div",{class:"meta"},...sub.filter(Boolean).map(t=>h("span",{text:t})),h("span",{text:`${(TIPOS[d.tipo]||{}).fecha||"Fecha"}: ${fmtD(d.vence)}`}))),
+      h("div",{class:"side"},h("span",{class:"pill "+e.st,text:e.txt}),
+        href?h("a",{class:"btn btn-brand",href,target:"_blank",rel:"noopener"},d.archivoId?"Abrir PDF":"Abrir enlace"):h("span",{class:"note",text:"Sin archivo"}))));
+  }
+}
+function render(){renderStats();renderTabs();renderList()}
+function clearFilters(){S.q="";S.estado="";S.alerta=false;S.tab="todos";$("#q").value="";$("#fEstado").value="";render()}
+
+/* ---------- drawer ---------- */
+let drawerEls=null;
+function closeDrawer(){if(drawerEls){drawerEls.forEach(e=>e.remove());drawerEls=null}}
+function openDrawer(title,body,footer){
+  closeDrawer();
+  const scrim=h("div",{class:"scrim",onclick:closeDrawer});
+  const dr=h("aside",{class:"drawer",role:"dialog","aria-modal":"true","aria-label":title},
+    h("header",null,h("h2",{text:title}),h("button",{class:"btn-ghost","aria-label":"Cerrar",onclick:closeDrawer},"✕")),
+    h("div",{class:"body"},body),footer?h("footer",null,footer):null);
+  document.body.append(scrim,dr);drawerEls=[scrim,dr];
+  const f=dr.querySelector("input,select,textarea,button");if(f)f.focus();
+}
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeDrawer()});
+
+function openDetail(id){
+  const d=S.docs.find(x=>x.id===id);if(!d)return;const e=estado(d),href=fileHref(d);
+  const rows=[["Tipo",(TIPOS[d.tipo]||{}).label],["Código",d.codigo],["Nombre",d.titulo]];
+  if(d.tipo==="certificacion")rows.push(["Equipo / herramienta",d.equipo],["Clase",d.clase],["N° serie / interno",d.serie],["Organismo certificador",d.emisor],["Fecha certificación",fmtD(d.emision)],["Vencimiento",fmtD(d.vence)]);
+  else rows.push(...((TIPOS[d.tipo]||{}).sub?[[TIPOS[d.tipo].sub.label,d.subtipo]]:[]),["Área / proceso",d.area],["Versión",d.version],["Responsable",d.responsable],["Fecha emisión",fmtD(d.emision)],["Próxima revisión",fmtD(d.vence)]);
+  rows.push(["Estado",e.txt],["Observaciones",d.notas]);
+  const body=[h("dl",{class:"kv"},...rows.filter(r=>r[1]&&r[1]!=="—"||r[0]==="Estado").flatMap(([k,v])=>[h("dt",{text:k}),h("dd",{text:v||"—"})]))];
+  if(href)body.push(h("a",{class:"btn btn-brand",href,target:"_blank",rel:"noopener"},d.archivoId?`Abrir PDF${d.archivoNombre?" · "+d.archivoNombre:""}`:"Abrir enlace del documento"));
+  const canEdit=S.canWrite!==false&&!S.readOnly;
+  openDrawer("Ficha del documento",body,canEdit?[h("button",{class:"btn-danger",onclick:()=>confirmDelete(d)},"Eliminar"),h("button",{class:"btn-brand",onclick:()=>openForm(d)},"Editar")]:null);
+}
+
+function confirmDelete(d){
+  openDrawer("Eliminar documento",[h("p",{text:`Se eliminará “${d.titulo||d.codigo||"documento"}” de la biblioteca${d.archivoId?" junto con su PDF":""}. Esta acción no se puede deshacer.`})],
+    [h("button",{onclick:()=>openDetail(d.id)},"Cancelar"),h("button",{class:"btn-danger",onclick:async ev=>{ev.target.disabled=true;
+      try{await S.db.doc("docs/"+d.id).delete();
+        if(d.archivoId&&S.assets){try{await S.assets.delete(d.archivoId)}catch(_){}}
+        closeDrawer();toast("Documento eliminado")}catch(err){ev.target.disabled=false;writeFailed(err)}}},"Sí, eliminar")]);
+}
+
+function openForm(d){
+  const isNew=!d;d=d?{...d}:{tipo:S.tab!=="todos"?S.tab:"procedimiento"};
+  const F={};const err=h("div",{class:"err",role:"alert"});
+  const inp=(id,label,type="text",hint,attrs={})=>{const el=type==="textarea"?h("textarea",{id:"f_"+id,rows:"3",...attrs}):h("input",{id:"f_"+id,type,...attrs});el.value=d[id]||"";F[id]=el;return h("div",{class:"field","data-f":id},h("label",{for:"f_"+id,text:label}),el,hint?h("div",{class:"hint",text:hint}):null)};
+  const seg=h("div",{class:"seg",role:"group","aria-label":"Tipo"},...Object.entries(TIPOS).map(([k,v])=>h("button",{type:"button","data-t":k,"aria-pressed":d.tipo===k?"true":"false",onclick:()=>{d.tipo=k;sync()}},v.label)));
+  const claseSel=h("select",{id:"f_clase"},...["Equipo","Herramienta","Elemento de izaje","EPP / Elemento de protección","Vehículo","Instrumento de medición","Otro"].map(o=>h("option",{value:o},o)));claseSel.value=d.clase||"Equipo";F.clase=claseSel;
+  const common=[inp("codigo","Código","text","Ej.: STN-SSO-P-001",{autocomplete:"off"}),inp("titulo","Nombre del documento","text",null,{required:true})];
+  const subSel=h("select",{id:"f_subtipo"}),subLbl=h("label",{for:"f_subtipo"}),subBox=h("div",{class:"field"},subLbl,subSel);F.subtipo=subSel;
+  const procF=h("div",{class:"grid2"},subBox,inp("area","Área / proceso"),inp("version","Versión","text","Ej.: Rev. 02"),inp("responsable","Responsable"),inp("emision","Fecha de emisión","date"));
+  const certF=h("div",{class:"grid2"},inp("equipo","Equipo o herramienta","text","Ej.: Camión pluma, eslinga, tecle"),h("div",{class:"field"},h("label",{for:"f_clase",text:"Clase"}),claseSel),inp("serie","N° de serie / código interno"),inp("emisor","Organismo certificador"),inp("emision","Fecha de certificación","date"));
+  const venceF=inp("vence","Vencimiento","date");
+  const fileIn=h("input",{id:"f_file",type:"file",accept:"application/pdf,image/png,image/jpeg"});
+  const fileBox=S.assets?h("div",{class:"field"},h("label",{for:"f_file",text:d.archivoId?"Reemplazar PDF (opcional)":"Archivo PDF o imagen"}),fileIn,h("div",{class:"hint",text:d.archivoId?`Actual: ${d.archivoNombre||"archivo cargado"}`:"Hasta 20 MB."})):h("p",{class:"note",text:"Para adjuntar PDF se necesita permiso de edición de la app; mientras tanto puedes pegar un enlace (OneDrive, SharePoint)."});
+  const linkF=inp("enlace","Enlace al documento (opcional)","url","Si el archivo está en OneDrive o SharePoint, pega aquí el enlace.");
+  const notasF=inp("notas","Observaciones","textarea");
+  function sync(){seg.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===d.tipo?"true":"false"));
+    const cert=d.tipo==="certificacion";procF.hidden=cert;certF.hidden=!cert;
+    venceF.querySelector("label").textContent=cert?"Fecha de vencimiento":"Próxima revisión";
+    // the emision input exists twice (one per block); keep only the visible one enabled
+    procF.querySelectorAll("input,select").forEach(i=>i.disabled=cert);certF.querySelectorAll("input,select").forEach(i=>i.disabled=!cert);
+    const sb=TIPOS[d.tipo].sub;subBox.hidden=!sb;subSel.disabled=!sb;
+    if(sb){const cur=subSel.value||d.subtipo;subLbl.textContent=sb.label;subSel.replaceChildren(...sb.opts.map(o=>h("option",{value:o},o)));if(sb.opts.includes(cur))subSel.value=cur}}
+  // separate emision inputs per block
+  const emP=procF.querySelector("#f_emision"),emC=certF.querySelector("#f_emision");if(emC){emC.id="f_emision_c";emC.previousSibling.setAttribute("for","f_emision_c");emC.value=d.emision||""}
+  const save=h("button",{class:"btn-hivis",type:"submit"},isNew?"Guardar documento":"Guardar cambios");
+  const form=h("form",{style:"display:grid;gap:14px",onsubmit:async ev=>{ev.preventDefault();err.textContent="";
+      const v=k=>(F[k]?F[k].value:"").trim();
+      const cert=d.tipo==="certificacion";
+      const out={tipo:d.tipo,codigo:v("codigo"),titulo:v("titulo"),vence:v("vence"),enlace:v("enlace"),notas:v("notas"),
+        emision:(cert?emC:emP).value||"",actualizado:Date.now(),archivoId:d.archivoId||"",archivoNombre:d.archivoNombre||""};
+      if(cert)Object.assign(out,{equipo:v("equipo"),clase:F.clase.value,serie:v("serie"),emisor:v("emisor")});
+      else Object.assign(out,{area:v("area"),version:v("version"),responsable:v("responsable"),subtipo:TIPOS[d.tipo].sub?F.subtipo.value:""});
+      if(!out.titulo){err.textContent="Escribe el nombre del documento.";F.titulo.focus();return}
+      if(out.enlace&&!safeUrl(out.enlace)){err.textContent="El enlace debe empezar con https://";F.enlace.focus();return}
+      save.disabled=true;save.textContent="Guardando…";
+      try{
+        const file=fileIn.files&&fileIn.files[0];let oldAsset=null;
+        if(file&&S.assets){
+          if(file.size>20*1024*1024)throw{code:"too_large"};
+          const type=file.type||(file.name.toLowerCase().endsWith(".pdf")?"application/pdf":"");
+          const up=await S.assets.upload(file,type?{type}:undefined);
+          oldAsset=d.archivoId||null;out.archivoId=up.id;out.archivoNombre=file.name;}
+        if(isNew)await S.db.collection("docs").add(out);else await S.db.doc("docs/"+d.id).set(out);
+        if(oldAsset){try{await S.assets.delete(oldAsset)}catch(_){}}
+        closeDrawer();toast(isNew?"Documento agregado":"Cambios guardados");
+      }catch(e2){save.disabled=false;save.textContent=isNew?"Guardar documento":"Guardar cambios";
+        const m={too_large:"El archivo supera 20 MB. Comprímelo o divídelo.",unsupported_type:"Solo se aceptan PDF, PNG o JPG.",quota_or_state:"No queda espacio para archivos en la app.",rate_limited:"Demasiados intentos seguidos. Espera un momento y vuelve a guardar.",quota_exceeded:"La base de documentos está llena."}[e2&&e2.code];
+        if(e2&&e2.code==="invalid_argument"){writeFailed(e2);return}
+        err.textContent=m||"No se pudo guardar. Revisa tu conexión y vuelve a intentar.";}
+    }},
+    h("div",{class:"field"},h("label",{text:"Tipo de documento"}),seg),...common,procF,certF,venceF,fileBox,linkF,notasF,err);
+  openDrawer(isNew?"Agregar documento":"Editar documento",[form],[h("button",{type:"button",onclick:closeDrawer},"Cancelar"),save]);
+  save.addEventListener("click",()=>form.requestSubmit());
+  sync();
+}
+function writeFailed(err){if(err&&err.code==="invalid_argument"){S.readOnly=true;applyPerms();closeDrawer();toast("Tu acceso es de solo lectura.")}else toast("No se pudo completar la acción. Intenta de nuevo.")}
+
+function applyPerms(){const w=S.canWrite!==false&&!S.readOnly&&!!S.db;$("#addBtn").hidden=!w;render()}
+
+/* ---------- csv ---------- */
+async function exportCsv(){
+  const cols=[["tipo","Tipo"],["codigo","Código"],["titulo","Nombre"],["subtipo","Clase / frecuencia"],["area","Área"],["version","Versión"],["responsable","Responsable"],["equipo","Equipo/herramienta"],["clase","Clase"],["serie","N° serie"],["emisor","Certificador"],["emision","Emisión"],["vence","Vencimiento/Revisión"],["estado","Estado"],["notas","Observaciones"]];
+  const q=v=>`"${String(v??"").replace(/"/g,'""')}"`;
+  const lines=[cols.map(c=>q(c[1])).join(";")];
+  for(const d of filtered()){lines.push(cols.map(([k])=>q(k==="estado"?estado(d).txt:k==="tipo"?(TIPOS[d.tipo]||{}).label:d[k])).join(";"))}
+  try{await S.downloads.save({filename:`biblioteca-sso-${new Date().toISOString().slice(0,10)}.csv`,data:"﻿"+lines.join("\r\n")});toast("Archivo CSV guardado")}
+  catch(e){if(e&&e.code!=="declined")toast("No se pudo exportar en esta vista.")}
+}
+
+/* ---------- events ---------- */
+$("#q").addEventListener("input",e=>{S.q=e.target.value;renderList()});
+$("#fEstado").addEventListener("change",e=>{S.estado=e.target.value;S.alerta=false;render()});
+$("#fOrden").addEventListener("change",e=>{S.orden=e.target.value;renderList()});
+$("#alertBar").addEventListener("click",()=>{S.alerta=!S.alerta;S.tab="todos";S.estado="";$("#fEstado").value="";render();if(S.alerta)goList()});
+$("#addBtn").addEventListener("click",()=>openForm());
+$("#csvBtn").addEventListener("click",exportCsv);
+
+/* ---------- boot ---------- */
+(async()=>{
+  if(!window.claude||!claude.use){S.loaded=true;S.readOnly=true;$("#banner").hidden=false;$("#banner").textContent="Abre esta página en claude.ai para ver la biblioteca compartida.";render();return}
+  const [db,user,assets,downloads]=await Promise.all([claude.use("db"),claude.use("user"),claude.use("assets"),claude.use("downloads")]);
+  S.db=db;S.assets=assets;S.downloads=downloads;$("#csvBtn").hidden=!downloads;
+  if(user){try{S.canWrite=await user.can("data.write")}catch(_){S.canWrite=null}}
+  if(!db){S.loaded=true;S.readOnly=true;$("#banner").hidden=false;$("#banner").textContent="Inicia sesión en claude.ai para ver los documentos de la biblioteca.";render();return}
+  applyPerms();
+  db.collection("docs").onSnapshot(snap=>{S.docs=snap.docs.map(x=>({id:x.id,...x.data()}));S.loaded=true;render()},
+    e=>{S.loaded=true;$("#banner").hidden=false;$("#banner").textContent="Se perdió la conexión con la biblioteca. Recarga la página.";render()});
+})();
+setInterval(()=>{if(S.loaded)render()},6*60*60*1000);
+})();
+</script>
+
+</body></html>

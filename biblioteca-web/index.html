@@ -32,6 +32,9 @@ header.top .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;pa
 .mark{width:34px;height:34px;flex:none;background:var(--hivis);color:var(--hivis-ink);display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:14px;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
 .brand h1{font-family:var(--display);font-weight:700;font-size:25px;letter-spacing:.02em;margin:0;line-height:1;text-transform:uppercase}
 .brand small{display:block;font-size:12px;opacity:.85;letter-spacing:.03em;font-weight:400}
+.admintop{order:2;background:transparent;color:var(--brand-ink);border:1px solid rgba(255,255,255,.35);font-size:13px;font-weight:600;padding:6px 10px;min-height:36px}
+.admintop:hover{background:rgba(255,255,255,.12)}
+@media (max-width:480px){.admintop span{display:none}}
 .search{flex:1 1 260px;max-width:420px;position:relative}
 .search input{width:100%;padding:11px 12px 11px 38px;border-radius:var(--r);border:1px solid transparent;font:inherit;background:rgba(255,255,255,.16);color:var(--brand-ink)}
 .search input::placeholder{color:rgba(255,255,255,.75)}
@@ -117,6 +120,22 @@ dl.kv dt{font-size:13px;color:var(--muted)} dl.kv dd{margin:0;overflow-wrap:anyw
 .err{color:var(--bad);font-size:14px}
 .toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:var(--r);z-index:30;font-size:15px;max-width:calc(100% - 32px);box-shadow:0 6px 20px rgba(0,0,0,.25)}
 [hidden]{display:none!important}
+#poster{display:none}
+@media print{
+  @page{size:A4 portrait;margin:14mm}
+  body.printing>*:not(#poster){display:none!important}
+  body.printing{background:#fff}
+  body.printing #poster{display:flex!important;flex-direction:column;align-items:center;gap:6mm;color:#000;font-family:var(--body);text-align:center;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #poster .p-head{display:flex;align-items:center;gap:5mm;background:#14404d;color:#fff;border-bottom:3mm solid #f2b705;padding:6mm 10mm;width:100%;justify-content:center}
+  #poster .p-mark{width:18mm;height:18mm;background:#f2b705;color:#1d1a00;display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:7mm;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+  #poster .p-t1{font-family:var(--display);font-weight:700;font-size:13mm;text-transform:uppercase;line-height:1;text-align:left}
+  #poster .p-t2{font-size:5mm;text-align:left}
+  #poster img{width:120mm;height:120mm;image-rendering:pixelated;margin-top:4mm}
+  #poster .p-cta{font-family:var(--display);font-weight:700;font-size:10mm;text-transform:uppercase}
+  #poster ol{text-align:left;font-size:5.5mm;margin:0;padding-left:8mm;line-height:1.6}
+  #poster .p-cats{font-size:4.2mm;color:#333;border-top:.4mm solid #ccc;padding-top:4mm;width:100%}
+  #poster .p-url{font-family:var(--mono);font-size:4mm;color:#333}
+}
 @media (max-width:860px){.launch{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:480px){.tile{grid-template-columns:auto minmax(0,1fr);padding:10px}.tile .v{grid-column:2;font-size:24px}.tile .ico{width:40px;height:40px;grid-row:span 2}.tile .k{font-size:15.5px;letter-spacing:.01em;overflow-wrap:anywhere}.brand small{display:none}}
 @media (max-width:720px){.row{grid-template-columns:6px minmax(0,1fr)}.row .side{grid-column:2;justify-content:flex-start;padding-top:0}.grid2{grid-template-columns:1fr}.tools select{flex:1 1 140px}}
@@ -127,6 +146,7 @@ dl.kv dt{font-size:13px;color:var(--muted)} dl.kv dd{margin:0;overflow-wrap:anyw
 <header class="top">
   <div class="wrap">
     <button class="brand" id="home" aria-label="Ir al inicio"><span class="mark" aria-hidden="true">SSO</span><span><h1>Biblioteca SSO</h1><small>Documentos de seguridad · STN</small></span></button>
+    <button id="adminTop" class="admintop" aria-label="Acceso administrador"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Administrador</span></button>
     <div class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Buscar documento, código o nombre" aria-label="Buscar" enterkeyhint="search"></div>
   </div>
 </header>
@@ -151,7 +171,7 @@ dl.kv dt{font-size:13px;color:var(--muted)} dl.kv dd{margin:0;overflow-wrap:anyw
 </main>
 <footer class="foot">
   <span class="note">Biblioteca SSO STN · acceso libre para trabajadores</span>
-  <button class="linkbtn" id="adminToggle">Acceso administrador</button>
+  <span class="actions"><button class="linkbtn" id="qrBtn">Compartir con código QR</button><button class="linkbtn" id="adminToggle">Acceso administrador</button></span>
 </footer>
 </div>
 <div id="toast" class="toast" role="status" hidden></div>
@@ -241,6 +261,7 @@ const isHome=()=>!S.cat&&!S.q.trim()&&!S.estado&&!S.alerta;
 function renderStatus(){
   const el=$("#status");el.replaceChildren();
   if(S.admin){el.append(h("span",null,h("span",{class:"dot"}),"Conectado como administrador"));return}
+  if(location.protocol==="file:"){el.append(h("span",null,h("span",{class:"dot off"}),"Vista local: estás abriendo el archivo desde tu computador. Publícala en GitHub para que los trabajadores la vean."));return}
   const off=!navigator.onLine||S.fromCache;
   el.append(h("span",null,h("span",{class:"dot"+(off?" off":"")}),off?"Sin conexión · mostrando la última versión guardada":"En línea · se actualiza sola"+(S.meta.updatedAt?` · última carga de documentos ${ago(S.meta.updatedAt)}`:"")));
   if(S.cache&&S.cache.total)el.append(h("span",{text:S.cache.done>=S.cache.total?`✓ ${S.cache.total} PDF ${S.cache.total===1?"disponible":"disponibles"} sin internet`:`Guardando PDF para usar sin internet: ${S.cache.done} de ${S.cache.total}`}));
@@ -314,6 +335,7 @@ function renderList(){
   if(!S.meta.docs.length&&!S.meta.folders.length){
     L.append(h("div",{class:"empty"},h("h2",{text:"La biblioteca está vacía"}),
       h("p",{text:S.admin?"Elige una categoría arriba, crea carpetas y sube los PDF. Cada cambio se publica solo y los trabajadores lo verán en 1 a 2 minutos."
+        :location.protocol==="file:"?"Estás abriendo el archivo desde tu computador, por eso no se cargan documentos. Publica la carpeta biblioteca-web en GitHub (ver la guía) y abre el enlace de la página. Desde aquí igual puedes entrar con el botón «Administrador» de arriba."
         :(S.fromCache?"No hay conexión y este teléfono todavía no guardó la biblioteca. Ábrela una vez con internet.":"Todavía no hay documentos cargados. Vuelve a revisar más tarde: la página se actualiza sola.")}),
       S.admin?h("button",{class:"btn-hivis",onclick:()=>docForm()},"+ Agregar el primer documento"):null));return}
   const flat=!isHome()?(S.q.trim()||S.estado||S.alerta||!S.cat):true;
@@ -329,8 +351,9 @@ function renderList(){
 function renderAdmin(){
   const A=$("#adminBar");A.hidden=!S.admin;A.replaceChildren();
   if(S.admin)A.append(h("span",{class:"sp"},h("b",{text:"Modo administrador. "}),"Cada cambio se publica automáticamente; los trabajadores lo verán en 1 a 2 minutos."),
+    h("button",{class:"btn-brand btn-sm",onclick:qrDrawer},"Código QR"),
     h("button",{class:"btn-ghost btn-sm",onclick:logout},"Salir"));
-  $("#adminToggle").hidden=S.admin;
+  $("#adminToggle").hidden=S.admin;$("#adminTop").hidden=S.admin;
 }
 function render(){renderStatus();renderInstall();renderAdmin();renderTiles();renderNews();renderCrumbs();renderList()}
 function clearFilters(){S.q="";S.estado="";S.alerta=false;S.cat=null;S.folder=null;$("#q").value="";$("#fEstado").value="";render()}
@@ -385,6 +408,14 @@ async function run(label,fn){
   finally{S.busy=false}
 }
 function guessRepo(){const m=location.hostname.match(/^([^.]+)\.github\.io$/i);if(!m)return"";const seg=location.pathname.split("/").filter(Boolean)[0];return m[1]+"/"+(seg&&!/\.html?$/i.test(seg)?seg:m[1]+".github.io")}
+/* Acepta "usuario/repo", el enlace del repositorio o el enlace de la página publicada */
+function parseRepo(v){
+  v=String(v||"").trim().replace(/\.git$/i,"").replace(/[?#].*$/,"");
+  let m=v.match(/github\.com\/([^/\s]+)\/([^/\s]+)/i);if(m)return[m[1],m[2]];
+  m=v.match(/(?:https?:\/\/)?([^./\s]+)\.github\.io\/?([^/\s]*)/i);if(m)return[m[1],m[2]&&!/\.html?$/i.test(m[2])?m[2]:m[1]+".github.io"];
+  m=v.match(/^([A-Za-z0-9-]+)\/([A-Za-z0-9._-]+)\/?$/);if(m)return[m[1],m[2]];
+  return null;
+}
 function loginForm(){
   const cfg=JSON.parse(lsGet(GHK)||"null")||{};
   const repo=h("input",{id:"f_repo",type:"text",autocomplete:"off",placeholder:"usuario/biblioteca-sso"});repo.value=cfg.owner?cfg.owner+"/"+cfg.repo:guessRepo();
@@ -392,19 +423,25 @@ function loginForm(){
   const err=h("div",{class:"err",role:"alert"});
   const go=h("button",{class:"btn-hivis"},"Entrar");
   const form=h("form",{style:"display:grid;gap:14px",onsubmit:async ev=>{ev.preventDefault();err.textContent="";
-      const [owner,name]=repo.value.trim().split("/");const token=tok.value.trim();
-      if(!owner||!name){err.textContent="Escribe el repositorio como usuario/nombre.";return}
+      const pr=parseRepo(repo.value);const token=tok.value.trim().replace(/^bearer\s+/i,"").replace(/\s+/g,"");
+      if(!pr){err.textContent="Escribe el repositorio como usuario/biblioteca-sso, o pega el enlace de tu repositorio de GitHub.";return}
+      const owner=pr[0],name=pr[1];repo.value=owner+"/"+name;
       if(!token){err.textContent="Pega tu token de acceso.";return}
+      if(/^https?:|github\.com|\//i.test(token)){err.textContent="Pegaste un enlace, no el token. El token es un código largo que empieza con «github_pat_». GitHub lo muestra una sola vez, justo después de tocar «Generate token». Si no lo copiaste en ese momento, crea uno nuevo (paso 4 de la guía).";return}
+      if(!/^(github_pat_|ghp_)/.test(token)){err.textContent="Eso no parece un token de GitHub. Debe empezar con «github_pat_» (o «ghp_»). Revisa que lo copiaste completo.";return}
       go.disabled=true;go.textContent="Verificando…";
       try{const r=await fetch("https://api.github.com/repos/"+encodeURIComponent(owner)+"/"+encodeURIComponent(name),{headers:{Authorization:"Bearer "+token,Accept:"application/vnd.github+json"}});
-        if(r.status===401)throw"El token no es válido.";if(r.status===404)throw"No se encontró el repositorio o el token no tiene acceso a él.";if(!r.ok)throw"No se pudo verificar. Revisa tu conexión.";
-        const info=await r.json();if(info.permissions&&info.permissions.push===false)throw"Este token no tiene permiso de escritura.";
+        if(r.status===401)throw"GitHub rechazó el token: está incompleto, vencido o fue eliminado. Crea uno nuevo (paso 4 de la guía) y cópialo completo.";
+        if(r.status===404)throw`No se encontró el repositorio «${owner}/${name}», o el token no tiene acceso a él. Revisa el nombre y que al crear el token elegiste ese repositorio en «Only select repositories».`;
+        if(r.status===403)throw"GitHub bloqueó la solicitud por un momento. Espera unos minutos e intenta de nuevo.";
+        if(!r.ok)throw"No se pudo verificar con GitHub (error "+r.status+"). Intenta de nuevo.";
+        const info=await r.json();if(info.permissions&&info.permissions.push===false)throw"El token no tiene permiso para guardar. Al crearlo, en «Permissions → Contents» elige «Read and write».";
         S.gh={owner,repo:name,token,branch:info.default_branch||"main"};lsSet(GHK,JSON.stringify(S.gh));
         await enterAdmin();closeDrawer();toast("Modo administrador activado")}
-      catch(e2){err.textContent=typeof e2==="string"?e2:"No se pudo entrar. Revisa tu conexión.";go.disabled=false;go.textContent="Entrar"}}},
+      catch(e2){err.textContent=typeof e2==="string"?e2:"No se pudo conectar con GitHub. Revisa tu conexión a internet.";go.disabled=false;go.textContent="Entrar"}}},
     h("p",{style:"margin:0",text:"Solo quien administra la biblioteca puede cargar documentos. Ingresa con el token de GitHub que creaste para esta biblioteca. Se guarda solo en este equipo."}),
-    h("div",{class:"field"},h("label",{for:"f_repo",text:"Repositorio"}),repo),
-    h("div",{class:"field"},h("label",{for:"f_tok",text:"Token de acceso"}),tok,h("div",{class:"hint",text:"No compartas este token: da permiso para modificar la biblioteca."})),err);
+    h("div",{class:"field"},h("label",{for:"f_repo",text:"Repositorio"}),repo,h("div",{class:"hint",text:"Ej.: tu-usuario/biblioteca-sso. También puedes pegar el enlace del repositorio."})),
+    h("div",{class:"field"},h("label",{for:"f_tok",text:"Token de acceso"}),tok,h("div",{class:"hint",text:"Es un código largo que empieza con github_pat_ (no es un enlace). No lo compartas: da permiso para modificar la biblioteca."})),err);
   openDrawer("Acceso administrador",[form],[h("button",{type:"button",onclick:closeDrawer},"Cancelar"),go]);
   go.addEventListener("click",()=>form.requestSubmit());
 }
@@ -486,6 +523,88 @@ function docForm(d){
   fillFolders();sync();
 }
 
+/* ---------- código QR (generador propio, funciona sin internet) ---------- */
+const QR=(()=>{
+  const ECC=[-1,10,16,26,18,24,16,18,22,22,26,30,22,22,24,24,28,28,26,26,26,26,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28];
+  const NB=[-1,1,1,1,2,2,4,4,4,5,5,5,8,9,9,10,10,11,13,14,16,17,17,18,20,21,23,25,26,28,29,31,33,35,37,38,40,43,45,47,49];
+  const bit=(x,i)=>((x>>>i)&1)!==0;
+  function raw(v){let r=(16*v+128)*v+64;if(v>=2){const n=Math.floor(v/7)+2;r-=(25*n-10)*n-55;if(v>=7)r-=36}return r}
+  const dataCw=v=>Math.floor(raw(v)/8)-ECC[v]*NB[v];
+  function mul(x,y){let z=0;for(let i=7;i>=0;i--){z=(z<<1)^((z>>>7)*0x11D);z^=((y>>>i)&1)*x}return z}
+  function rsDiv(d){const r=new Array(d).fill(0);r[d-1]=1;let root=1;for(let i=0;i<d;i++){for(let j=0;j<d;j++){r[j]=mul(r[j],root);if(j+1<d)r[j]^=r[j+1]}root=mul(root,2)}return r}
+  function rsRem(data,div){const r=div.map(()=>0);for(const b of data){const f=b^r.shift();r.push(0);div.forEach((c,i)=>r[i]^=mul(c,f))}return r}
+  function encode(text){
+    const bytes=Array.from(new TextEncoder().encode(text));let v=1;
+    for(;v<=40;v++){if(4+(v<=9?8:16)+bytes.length*8<=dataCw(v)*8)break}
+    if(v>40)throw new Error("Texto demasiado largo");
+    const bb=[];const app=(val,len)=>{for(let i=len-1;i>=0;i--)bb.push((val>>>i)&1)};
+    app(4,4);app(bytes.length,v<=9?8:16);bytes.forEach(b=>app(b,8));
+    const cap=dataCw(v)*8;app(0,Math.min(4,cap-bb.length));app(0,(8-bb.length%8)%8);
+    for(let p=0xEC;bb.length<cap;p^=0xEC^0x11)app(p,8);
+    const data=[];for(let i=0;i<bb.length;i+=8)data.push(parseInt(bb.slice(i,i+8).join(""),2));
+    const nb=NB[v],el=ECC[v],rc=Math.floor(raw(v)/8),ns=nb-rc%nb,sl=Math.floor(rc/nb),div=rsDiv(el),blocks=[];
+    for(let i=0,k=0;i<nb;i++){const dat=data.slice(k,k+sl-el+(i<ns?0:1));k+=dat.length;const ec=rsRem(dat,div);if(i<ns)dat.push(0);blocks.push(dat.concat(ec))}
+    const cw=[];for(let i=0;i<blocks[0].length;i++)blocks.forEach((b,j)=>{if(i!==sl-el||j>=ns)cw.push(b[i])});
+    const size=v*4+17,M=[...Array(size)].map(()=>new Array(size).fill(false)),F=[...Array(size)].map(()=>new Array(size).fill(false));
+    const set=(x,y,d)=>{M[y][x]=d;F[y][x]=true};
+    for(let i=0;i<size;i++){set(6,i,i%2===0);set(i,6,i%2===0)}
+    for(const[cx,cy]of[[3,3],[size-4,3],[3,size-4]])for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){const d=Math.max(Math.abs(dx),Math.abs(dy)),x=cx+dx,y=cy+dy;if(x>=0&&x<size&&y>=0&&y<size)set(x,y,d!==2&&d!==4)}
+    let al=[];if(v>1){const n=Math.floor(v/7)+2,step=v===32?26:Math.ceil((v*4+4)/(n*2-2))*2;al=[6];for(let p=size-7;al.length<n;p-=step)al.splice(1,0,p)}
+    al.forEach((a,i)=>al.forEach((b,j)=>{if((i===0&&j===0)||(i===0&&j===al.length-1)||(i===al.length-1&&j===0))return;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)set(a+dx,b+dy,Math.max(Math.abs(dx),Math.abs(dy))!==1)}));
+    function fmt(mask){const d=mask;let r=d;for(let i=0;i<10;i++)r=(r<<1)^((r>>>9)*0x537);const b=((d<<10)|r)^0x5412;
+      for(let i=0;i<=5;i++)set(8,i,bit(b,i));set(8,7,bit(b,6));set(8,8,bit(b,7));set(7,8,bit(b,8));for(let i=9;i<15;i++)set(14-i,8,bit(b,i));
+      for(let i=0;i<8;i++)set(size-1-i,8,bit(b,i));for(let i=8;i<15;i++)set(8,size-15+i,bit(b,i));set(8,size-8,true)}
+    fmt(0);
+    if(v>=7){let r=v;for(let i=0;i<12;i++)r=(r<<1)^((r>>>11)*0x1F25);const b=(v<<12)|r;for(let i=0;i<18;i++){const x=size-11+i%3,y=Math.floor(i/3);set(x,y,bit(b,i));set(y,x,bit(b,i))}}
+    let i=0;for(let right=size-1;right>=1;right-=2){if(right===6)right=5;for(let vert=0;vert<size;vert++)for(let j=0;j<2;j++){const x=right-j,up=((right+1)&2)===0,y=up?size-1-vert:vert;if(!F[y][x]&&i<cw.length*8){M[y][x]=bit(cw[i>>>3],7-(i&7));i++}}}
+    const maskFn=[(x,y)=>(x+y)%2===0,(x,y)=>y%2===0,(x)=>x%3===0,(x,y)=>(x+y)%3===0,(x,y)=>(Math.floor(x/3)+Math.floor(y/2))%2===0,(x,y)=>x*y%2+x*y%3===0,(x,y)=>(x*y%2+x*y%3)%2===0,(x,y)=>((x+y)%2+x*y%3)%2===0];
+    const applyMask=m=>{for(let y=0;y<size;y++)for(let x=0;x<size;x++)if(!F[y][x]&&maskFn[m](x,y))M[y][x]=!M[y][x]};
+    function penalty(){let p=0,dark=0;
+      for(let a=0;a<2;a++)for(let i=0;i<size;i++){let run=1;for(let j=1;j<=size;j++){const c=j<size&&(a?M[j][i]:M[i][j])===(a?M[j-1][i]:M[i][j-1]);if(c)run++;else{if(run>=5)p+=run-2;run=1}}}
+      for(let y=0;y<size-1;y++)for(let x=0;x<size-1;x++){const c=M[y][x];if(c===M[y][x+1]&&c===M[y+1][x]&&c===M[y+1][x+1])p+=3}
+      for(let y=0;y<size;y++)for(let x=0;x<size;x++)if(M[y][x])dark++;
+      p+=Math.floor(Math.abs(dark*20-size*size*10)/(size*size))*10;return p}
+    let best=0,bestP=Infinity;for(let m=0;m<8;m++){applyMask(m);fmt(m);const p=penalty();if(p<bestP){bestP=p;best=m}applyMask(m)}
+    applyMask(best);fmt(best);return M;
+  }
+  function canvas(text,scale){const M=encode(text),q=4,n=M.length+q*2,c=document.createElement("canvas");c.width=c.height=n*scale;const g=c.getContext("2d");
+    g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.fillStyle="#000";M.forEach((row,y)=>row.forEach((d,x)=>{if(d)g.fillRect((x+q)*scale,(y+q)*scale,scale,scale)}));return c}
+  return{encode,canvas};
+})();
+function siteUrl(){return location.protocol==="file:"?"":location.origin+location.pathname.replace(/index\.html$/i,"")}
+function qrDrawer(){
+  const box=h("div",{style:"display:grid;justify-items:center;gap:10px"});
+  const urlIn=h("input",{id:"f_url",type:"url",placeholder:"https://tu-usuario.github.io/biblioteca-sso/"});urlIn.value=siteUrl();
+  const err=h("div",{class:"err",role:"alert"});
+  let cur=null;
+  function draw(){box.replaceChildren();err.textContent="";const u=urlIn.value.trim();cur=null;
+    if(!/^https?:\/\/\S+$/i.test(u)){box.append(h("p",{class:"note",text:"Escribe el enlace de la biblioteca publicada para generar el código."}));return}
+    try{const c=QR.canvas(u,10);c.style.cssText="width:min(280px,80vw);height:auto;image-rendering:pixelated;border-radius:6px;border:1px solid var(--line)";c.setAttribute("role","img");c.setAttribute("aria-label","Código QR de la biblioteca");
+      box.append(c,h("div",{class:"note",style:"text-align:center;overflow-wrap:anywhere",text:u}));cur={c,u}}
+    catch(_){err.textContent="No se pudo generar el código con ese enlace."}}
+  urlIn.addEventListener("input",draw);
+  const dl=h("button",{class:"btn-brand",onclick:()=>{if(!cur)return;cur.c.toBlob(b=>{const a=h("a",{href:URL.createObjectURL(b),download:"QR Biblioteca SSO STN.png"});document.body.append(a);a.click();a.remove()},"image/png")}},"Descargar imagen");
+  const pr=h("button",{class:"btn-hivis",onclick:()=>{if(!cur)return;printPoster(cur)}},"Imprimir afiche");
+  const share=navigator.share?h("button",{onclick:()=>{if(cur)navigator.share({title:"Biblioteca SSO STN",text:"Biblioteca de documentos SSO",url:cur.u}).catch(()=>{})}},"Compartir enlace"):null;
+  openDrawer("Código QR",[h("p",{style:"margin:0",text:"Los trabajadores escanean este código con la cámara del teléfono y entran directo a la biblioteca, sin registrarse."}),
+    h("div",{class:"field"},h("label",{for:"f_url",text:"Enlace de la biblioteca"}),urlIn),box,err],[share,dl,pr]);
+  draw();
+}
+function printPoster(cur){
+  const img=cur.c.toDataURL("image/png");
+  const P=h("div",{id:"poster"},
+    h("div",{class:"p-head"},h("div",{class:"p-mark",text:"SSO"}),h("div",null,h("div",{class:"p-t1",text:"Biblioteca SSO STN"}),h("div",{class:"p-t2",text:"Documentos de seguridad siempre a mano"}))),
+    h("img",{src:img,alt:"Código QR"}),
+    h("div",{class:"p-cta",text:"Escanea con la cámara de tu teléfono"}),
+    h("ol",null,h("li",{text:"Abre la cámara y apunta al código."}),h("li",{text:"Toca el enlace que aparece."}),h("li",{text:"Instala la biblioteca: funciona sin internet."})),
+    h("div",{class:"p-cats",text:"RIT · Mapa de proceso · MIPER · Procedimientos · Instructivos · Certificados OTEC · Checklists"}),
+    h("div",{class:"p-url",text:cur.u}));
+  document.body.append(P);document.body.classList.add("printing");
+  const done=()=>{P.remove();document.body.classList.remove("printing");window.removeEventListener("afterprint",done)};
+  window.addEventListener("afterprint",done);
+  P.querySelector("img").decode().catch(()=>{}).then(()=>{window.print();setTimeout(()=>{if(document.body.contains(P)&&!matchMedia("print").matches)done()},1500)});
+}
+
 /* ---------- eventos e inicio ---------- */
 let qT;
 $("#q").addEventListener("input",e=>{S.q=e.target.value;clearTimeout(qT);qT=setTimeout(()=>{render()},150)});
@@ -495,6 +614,8 @@ $("#fOrden").addEventListener("change",e=>{S.orden=e.target.value;renderList()})
 $("#alertBar").addEventListener("click",()=>{S.alerta=!S.alerta;S.cat=null;S.folder=null;S.estado="";$("#fEstado").value="";render();if(S.alerta)goList()});
 $("#home").addEventListener("click",()=>{clearFilters();window.scrollTo({top:0,behavior:"smooth"})});
 $("#adminToggle").addEventListener("click",loginForm);
+$("#adminTop").addEventListener("click",loginForm);
+$("#qrBtn").addEventListener("click",()=>qrDrawer());
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();S.installEvt=e;renderInstall()});
 window.addEventListener("appinstalled",()=>{S.installEvt=null;renderInstall();toast("Biblioteca instalada en tu teléfono")});
 window.addEventListener("online",()=>loadData());
