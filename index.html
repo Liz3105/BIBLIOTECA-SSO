@@ -571,16 +571,25 @@ const QR=(()=>{
     g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.fillStyle="#000";M.forEach((row,y)=>row.forEach((d,x)=>{if(d)g.fillRect((x+q)*scale,(y+q)*scale,scale,scale)}));return c}
   return{encode,canvas};
 })();
-function siteUrl(){return location.protocol==="file:"?"":location.origin+location.pathname.replace(/index\.html$/i,"")}
+function siteUrl(){
+  if(location.protocol==="file:"||location.protocol==="data:"){const g=JSON.parse(lsGet(GHK)||"null");return g&&g.owner?`https://${g.owner.toLowerCase()}.github.io/${g.repo}/`:""}
+  return location.origin+location.pathname.replace(/index\.html$/i,"")}
 function qrDrawer(){
   const box=h("div",{style:"display:grid;justify-items:center;gap:10px"});
   const urlIn=h("input",{id:"f_url",type:"url",placeholder:"https://tu-usuario.github.io/biblioteca-sso/"});urlIn.value=siteUrl();
   const err=h("div",{class:"err",role:"alert"});
   let cur=null;
-  function draw(){box.replaceChildren();err.textContent="";const u=urlIn.value.trim();cur=null;
-    if(!/^https?:\/\/\S+$/i.test(u)){box.append(h("p",{class:"note",text:"Escribe el enlace de la biblioteca publicada para generar el código."}));return}
+  function draw(){box.replaceChildren();err.textContent="";let u=urlIn.value.trim();cur=null;
+    if(u&&!/^https?:\/\//i.test(u))u="https://"+u;
+    // Si pegaron el enlace del repositorio (github.com/usuario/repo), se usa el de la página publicada
+    const gm=u.match(/^https?:\/\/(?:www\.)?github\.com\/([^/\s]+)\/([^/\s?#]+)/i);
+    if(gm){const fixed=`https://${gm[1].toLowerCase()}.github.io/${gm[2].replace(/\.git$/i,"")}/`;
+      box.append(h("p",{class:"banner",style:"margin:0;background:var(--warn-bg);color:var(--ink);border-radius:var(--r);padding:10px 12px;font-size:14px",
+        text:`Ese es el enlace del repositorio (abre GitHub, no la biblioteca). El código usa el enlace de la página: ${fixed}`}));u=fixed}
+    if(!/^https?:\/\/\S+\.\S+/i.test(u)){box.append(h("p",{class:"note",text:"Escribe el enlace de la biblioteca publicada para generar el código. Es del tipo https://tu-usuario.github.io/biblioteca-sso/"}));return}
     try{const c=QR.canvas(u,10);c.style.cssText="width:min(280px,80vw);height:auto;image-rendering:pixelated;border-radius:6px;border:1px solid var(--line)";c.setAttribute("role","img");c.setAttribute("aria-label","Código QR de la biblioteca");
-      box.append(c,h("div",{class:"note",style:"text-align:center;overflow-wrap:anywhere",text:u}));cur={c,u}}
+      box.append(c,h("div",{class:"note",style:"text-align:center;overflow-wrap:anywhere",text:u}),
+        h("a",{class:"btn btn-sm",href:u,target:"_blank",rel:"noopener"},"Probar enlace"));cur={c,u}}
     catch(_){err.textContent="No se pudo generar el código con ese enlace."}}
   urlIn.addEventListener("input",draw);
   const dl=h("button",{class:"btn-brand",onclick:()=>{if(!cur)return;cur.c.toBlob(b=>{const a=h("a",{href:URL.createObjectURL(b),download:"QR Biblioteca SSO STN.png"});document.body.append(a);a.click();a.remove()},"image/png")}},"Descargar imagen");
